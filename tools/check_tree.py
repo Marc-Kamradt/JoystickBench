@@ -21,8 +21,12 @@ PICTURES = {
         "cover",
         "metrics",
         "outlier",
+        "paths",
+        "learning",
+        "transfer",
     )
 }
+ANIMATIONS = {"site/screens/turnier.gif", "site/screens/paths.gif"}
 FILES = {
     ".gitattributes",
     ".gitignore",
@@ -41,6 +45,7 @@ FILES = {
     "site/data.js",
     "site/style.css",
     "site/games.csv",
+    "site/learning.csv",
     "site/icon.svg",
     "site/README.md",
 }
@@ -63,7 +68,7 @@ def allowed(path: str, data: bytes) -> bool:
     """Reject unexpected paths, binary content and common credential formats."""
     if len(data) > 600_000 or SUSPICIOUS.search(data):
         return False
-    if path == "site/screens/turnier.gif":
+    if path in ANIMATIONS:
         return data.startswith(b"GIF89a") and data.endswith(b";")
     if path in PICTURES:
         return data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(b"IEND\xaeB\x60\x82")

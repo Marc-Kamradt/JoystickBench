@@ -2,8 +2,8 @@
 
 import unittest
 
-from check_report import SITE, verify, verify_excerpt
-from check_tree import PICTURES, ROOT, allowed
+from check_report import verify, verify_excerpt
+from check_tree import ANIMATIONS, PICTURES, ROOT, allowed
 
 
 class IndexTests(unittest.TestCase):
@@ -35,14 +35,15 @@ class IndexTests(unittest.TestCase):
 
     def test_screens_are_linked_from_the_homepage(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for file in PICTURES | {"site/screens/turnier.gif"}:
+        for file in PICTURES | ANIMATIONS:
             self.assertIn(file, readme)
 
-    def test_only_the_reviewed_animation(self) -> None:
-        gif = (SITE / "screens" / "turnier.gif").read_bytes()
-        self.assertTrue(allowed("site/screens/turnier.gif", gif))
-        self.assertFalse(allowed("site/screens/turnier.gif", gif[:-1]))
-        self.assertFalse(allowed("site/screens/surprise.gif", gif))
+    def test_only_reviewed_animations(self) -> None:
+        for file in ANIMATIONS:
+            gif = (ROOT / file).read_bytes()
+            self.assertTrue(allowed(file, gif))
+            self.assertFalse(allowed(file, gif[:-1]))
+            self.assertFalse(allowed("site/screens/surprise.gif", gif))
 
 
 class TableTests(unittest.TestCase):

@@ -38,6 +38,12 @@
       </article>
     </section>
     <div class="metrics" id="totals"></div>
+    <figure class="tracking">
+      <img id="traces" src="screens/paths.png" width="1220" height="536" alt="Fünf Laufwege in Partie 4 mit Richtung und Anzahl der Feuerbefehle seit Beginn des Ausschnitts.">
+      <figcaption class="line"><span class="small">Die Punkte folgen den gemessenen Spielerpositionen. Die Pfeile zeigen die Eingaben.</span>
+        <button id="animate" type="button" class="button">Laufwege abspielen</button>
+      </figcaption>
+    </figure>
     <section id="charts">
   <div class="eyebrow">Turnier &nbsp; / &nbsp; Alle Messwerte</div>
   <div class="line title"><h2>Wer setzt sich ab?</h2>
@@ -148,6 +154,30 @@
         <p>96 Aufgaben waren vom Lernen ausgeschlossen. Die Tabelle zeigt den Anteil identischer Entscheidungen. Bei gleichverteilter Zufallsauswahl wären es im Mittel 35,8 %.</p>
         <div class="scroll"><table><thead><tr><th>Lokale Kennung</th><th>Nach Nachahmung</th><th>Nach Selbstspiel</th></tr></thead><tbody id="agreement"></tbody></table></div>
       </details>
+    </section>
+    <section id="training-length">
+      <div class="eyebrow">Trainingsdauer &nbsp; / &nbsp; Separater Versuch</div>
+      <div class="line title"><h2>Was bringt zehnmal mehr Training?</h2><a href="learning.csv" download class="button">Daten laden <span aria-hidden="true">↘</span></a></div>
+      <p>Fünf Trainingsläufe, vier Zwischenstände. Für jedes Netz vergleichen wir die Zwischenstände gegen dieselben vier Gegner. Diese Gegner bleiben auf dem Stand nach 5.000 Partien.</p>
+      <div class="split space">
+        <article class="console">
+          <div class="line"><strong>Siegquote in der Trainingsarena</strong><span class="mono">in Prozent</span></div>
+          <div id="longer"></div>
+        </article>
+        <div>
+          <h3>Der größte Sprung gelingt Llama.</h3>
+          <p>Das Netz verbessert sich in allen fünf Durchläufen. Insgesamt gewinnt es zuerst 611 und später 1.931 von jeweils 5.000 Testpartien.</p>
+          <div class="scroll"><table id="length-rates"></table></div>
+        </div>
+      </div>
+      <p class="note">Je Netz und Trainingsdauer zählen 5.000 Testpartien in der numerischen Arena. Die Gegner sind innerhalb eines Laufs fest. Die Ergebnisse der 250 Amiga-Partien oben stammen weiterhin aus dem ursprünglichen Training mit 5.000 Partien.</p>
+    </section>
+    <section id="transfer">
+      <div class="eyebrow">Zusatztest &nbsp; / &nbsp; Emulierter Amiga</div>
+      <h2>Zehnmal mehr Training, wieder vier Siege</h2>
+      <p>Wir haben das Netz von Llama 3.1 nach 5.000 und 50.000 Trainingspartien verglichen. Alle vier Gegner, Startplätze und Zufallswerte blieben je Paar gleich.</p>
+      <div id="pairs" class="console"></div>
+      <p class="note">Das länger trainierte Netz gewann drei zuvor verlorene oder unentschiedene Partien. Dafür gab es drei frühere Siege ab. Fünf Gruppen mit je fünf Startplätzen reichen für eine erste Beobachtung. Die ursprüngliche Wertung bleibt unverändert.</p>
     </section>
     <section id="messung">
       <div class="eyebrow">03 &nbsp; / &nbsp; Spielgeschwindigkeit</div>

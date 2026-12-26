@@ -141,6 +141,69 @@
     );
   }
 
+  function trainingLength() {
+    const budgets = [5000, 10000, 25000, 50000];
+    const byBudget = budgets.map((n) => window.ARENA.learning.filter((r) => r[2] === n));
+    const rates = students.map((_, i) =>
+      byBudget.map((group) => group.reduce((sum, r) => sum + r[3 + i], 0) / (10 * group.length)),
+    );
+    const x = (n) => 55 + ((n - 5000) * 423) / 45000;
+    const y = (v) => 264 - 6 * v;
+    let svg = "";
+    for (let n = 0; n <= 40; n += 10) {
+      svg += line(55, y(n), 478, y(n)) + text(40, y(n) + 5, n, soft, "end", 15);
+    }
+    for (const n of budgets) {
+      svg += text(x(n), 291, fmt(n), soft, "middle", 14);
+    }
+    for (const [i, values] of rates.entries()) {
+      const points = values.map((value, k) => [x(budgets[k]), y(value)]);
+      svg += path(points, palette[i], 2.8);
+      for (const [a, b] of points) svg += dot(a, b, palette[i], 4);
+    }
+    svg += text(465, 74, fmt(rates[1][3], 2) + " %", palette[1], "end", 17);
+    plot("longer", "Siegquoten nach vier Trainingsdauern gegen feste Gegner", svg, 300, 514);
+    const head = budgets.map((n) => `<th scope="col">${fmt(n)}</th>`).join("");
+    const body = students
+      .map(
+        (s, i) =>
+          `<tr><td><i class="swatch" style="--series:${palette[i]}"></i> ${s.name}</td>${rates[i].map((v) => `<td>${fmt(v, 2)}</td>`).join("")}</tr>`,
+      )
+      .join("");
+    $("length-rates").innerHTML =
+      `<thead><tr><th scope="col">Spiele</th>${head}</tr></thead><tbody>${body}</tbody>`;
+  }
+
+  function showPaths() {
+    const button = $("animate");
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function change(enabled) {
+      $("traces").src = "screens/paths." + (enabled ? "gif" : "png");
+      button.textContent = enabled ? "Standbild anzeigen" : "Laufwege abspielen";
+      button.setAttribute("aria-pressed", String(enabled));
+    }
+    change(!media.matches);
+    button.onclick = () => change(button.getAttribute("aria-pressed") !== "true");
+    media.addEventListener("change", () => change(!media.matches));
+  }
+
+  function pairedTransfer() {
+    const matches = window.ARENA.transfer;
+    const lineFor = (key, label) => {
+      const tiles = matches.map(([id, after]) => {
+        const win = (key === "before" ? rows[id - 1][3] : after) === 1;
+        const summary = win ? "Sieg" : "Kein Sieg";
+        return `<span class="${win ? "won" : ""}" title="Partie ${id} · ${summary}" aria-label="Partie ${id} · ${summary}">${win ? "✓" : "–"}</span>`;
+      });
+      return `<div class="pair-row"><b>${label}</b><div>${tiles.join("")}</div></div>`;
+    };
+    $("pairs").innerHTML =
+      '<div class="line"><strong>Siege des Llama-Netzes</strong><span class="mono">25 Paare</span></div>' +
+      lineFor("before", "5.000 Spiele") +
+      lineFor("after", "50.000 Spiele") +
+      '<p class="small">Je ein Feld pro Partie. Gleiche Spalte, gleiche Bedingungen. Ein Haken steht für einen Sieg.</p>';
+  }
+
   function timing() {
     const clock = rows.filter((r) => r[11] === 1);
     const sum = (r, first, last) => r.slice(first, last).reduce((a, b) => a + b, 0);
@@ -321,6 +384,9 @@
     };
     display(39);
   }
+  showPaths();
+  trainingLength();
+  pairedTransfer();
   progress();
   durations();
   quality();

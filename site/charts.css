@@ -1,3 +1,77 @@
+#pairs {
+  margin: 24px 0;
+}
+#pairs p {
+  margin-top: 20px;
+}
+.pair-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-top: 17px;
+}
+.pair-row > div {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 4px;
+}
+.pair-row span {
+  text-align: center;
+  background: #343847;
+  color: #b5bcc6;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 750;
+}
+.pair-row .won {
+  background: #ffae6c;
+  color: var(--bg);
+}
+@media (max-width: 860px) {
+  .pair-row {
+    grid-template-columns: 1fr;
+  }
+  .pair-row > div {
+    gap: 2px;
+  }
+  .pair-row span {
+    font-size: clamp(10px, 2.1vw, 17px);
+  }
+}
+.tracking {
+  margin: 34px 0 0;
+  padding: 0 0 23px;
+  border-bottom: 1px solid var(--line);
+}
+.tracking img,
+#longer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tracking figcaption {
+  padding: 10px 24px;
+}
+#training-length .note {
+  max-width: 100%;
+  margin-top: 32px;
+}
+#training-length .console {
+  padding: 24px;
+}
+#longer svg {
+  margin-top: 18px;
+}
+#length-rates td,
+#length-rates th {
+  font-size: clamp(12px, 1.22vw, 15px);
+  padding: 9px 5px;
+  white-space: nowrap;
+}
+#length-rates .swatch {
+  margin-right: 5px;
+}
 #diagnose .split {
   margin-top: 20px;
 }

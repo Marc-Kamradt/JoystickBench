@@ -61,6 +61,46 @@ acknowledged commands in seat order. Directions are U, D, L and R, F means
 fire and a dash indicates neutral input. The two fire commands occurred on
 frames 4366 and 4437. No game images are embedded in these data.
 
+The [animated position plot](screens/paths.gif) covers a separate ten-second
+window in match 4. It shows 150 controller steps, starting at frame 405 and
+ending at frame 996. Each displayed sample includes the preceding trail
+and cumulative fire count in that window. The animation displays every
+other step. A gold ring marks a fire command at the measured position.
+
+## Training duration
+
+[learning.csv](learning.csv) reports separate numerical tests. All five runs
+started from the same five supervised networks. The training split and
+teacher labels stayed fixed. The self-play seed changed between runs.
+Save a checkpoint after 5,000, 10,000, 25,000 and 50,000 games without
+resetting the optimizer or restarting the random stream.
+
+For each run, evaluate one student at a time against the four opponents
+from that run's 5,000-game checkpoint. Use the same 200 fresh layouts and
+all five seat rotations in each comparison. Test layouts start at the
+listed `layout_seed` and differ between runs. Each `wins_i` column counts
+wins in 1,000 matches. After the first checkpoint those columns describe
+different lineups. Divide the total for one column at one checkpoint by
+5,000 to obtain the displayed win rate. Training uses sampling and the
+numerical evaluations use greedy selection. The emulated tournament uses
+a different planner and samples actions at temperature 0.65.
+
+## Matched transfer follow-up
+
+After reviewing the numerical study, we selected the Llama student from the
+original run (self-play seed 73) for an exploratory comparison. We sampled
+five full blocks from the 44 unpaced blocks with NumPy generator seed
+20261226. Each pairing keeps the emulator setup, other four agents, sampling
+seed and seats fixed. Only the Llama student moves from 5,000 to 50,000
+training games. In [data.js](data.js), each `transfer` pair holds the original
+match number and the new winner using the same index convention as the CSV.
+The original outcomes come from the corresponding rows in [games.csv](games.csv).
+Those matches remain part of the 250. The additional 25 are separate.
+
+Four wins at each checkpoint give an observed difference of zero. The
+student, test and small sample were selected for exploration. These data
+cannot demonstrate equivalent performance.
+
 ## Uncertainty
 
 The five student networks are fixed. Within each of the 50 blocks, every

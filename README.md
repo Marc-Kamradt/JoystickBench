@@ -13,9 +13,18 @@ Unzip and open `site/index.html` in your browser. The entire dashboard runs offl
 
 </div>
 
+<a href="site/screens/paths.gif">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="site/screens/paths.png">
+    <img width="100%" src="site/screens/paths.gif" alt="Ten seconds of measured player positions and inputs from game four. The rings mark the 17 recorded fire commands.">
+  </picture>
+</a>
+
 [![Tournament screenshots showing all five win trajectories, match durations, 95% intervals and teacher agreement](site/screens/charts.png)](site/screens/charts.png)
 
 [![All 20 measurements from the dashboard, including network latency, decisions and inputs by seat](site/screens/metrics.png)](site/screens/metrics.png)
+
+[![Longer training against four fixed opponents. Five repetitions at four training budgets in the numerical arena.](site/screens/learning.png)](site/screens/learning.png)
 
 <table>
   <tr>
@@ -109,6 +118,21 @@ With four opponents held fixed, the Llama 3.1 8B student improved from
 10 to 195 wins in 1,000 paired games. These were separate numerical
 evaluation matches. The [pilot study](docs/benchmark.md) includes the
 controls, all student results and the limits of this comparison.
+
+### Does longer training help?
+
+In a second study we ran self-play five times, continuing to 50,000 games.
+The four comparison opponents stayed at the 5,000-game checkpoint of each
+run. The Llama student improved in all five runs, from 611 wins to 1,931
+across 5,000 paired tests. The other four also improved on average.
+[See all checkpoints](site/learning.csv) and [the design](site/README.md#training-duration).
+
+**The emulator told a different story.** We replaced only the Llama student
+and replayed 25 matched conditions. Both versions won four times. Three
+new wins offset three lost wins. This small, exploratory sample leaves
+the transfer question open.
+
+[![Four wins at each checkpoint on the emulated Amiga, one win in common](site/screens/transfer.png)](site/screens/transfer.png)
 
 ## Try it offline
 

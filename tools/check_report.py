@@ -84,6 +84,35 @@ def verify_highlights(rows: list[list[int]]) -> None:
     require(fires[124] + fires[125] == 28, "Check median fire count")
 
 
+def verify_learning(learning: list[list[int]]) -> None:
+    """Check all paired self-play runs and their offline dashboard copy."""
+    with (SITE / "learning.csv").open(encoding="utf-8", newline="") as stream:
+        table = csv.reader(stream)
+        header = ["train_seed", "layout_seed", "games", *(f"wins_{i}" for i in range(5))]
+        require(next(table) == header, "Unexpected training columns")
+        rows = [list(map(int, row)) for row in table]
+    require(rows == learning and len(rows) == 20, "Training series differ")
+    for idx, row in enumerate(rows):
+        run, budget = divmod(idx, 4)
+        counts = (5000, 10000, 25000, 50000)
+        expected = [73 + 20000 * run, 7000073 + 1000 * run, counts[budget]]
+        require(len(row) == len(header) and row[:3] == expected, "Training schedule differs")
+        require(all(0 <= n <= 1000 for n in row[3:]), "Training count out of range")
+    totals = np.array(rows)[:, 3:].reshape(5, 4, 5)
+    require(bool(np.all(totals[:, 3, 1] > totals[:, 0, 1])), "Check individual training gains")
+    require(totals.sum(axis=0)[:, 1].tolist() == [611, 875, 1443, 1931], "Check longer runs")
+
+
+def verify_transfer(transfer: list[list[int]], rows: list[list[int]]) -> None:
+    blocks = np.random.default_rng(20261226).choice(np.arange(7, 51), size=5, replace=False)
+    ids = [5 * (int(b) - 1) + i for b in sorted(blocks) for i in range(1, 6)]
+    require([n for n, _ in transfer] == ids, "Unpaired follow-up")
+    require(all(-1 <= w < 5 for _, w in transfer), "Invalid follow-up result")
+    original = {n for n in ids if rows[n - 1][3] == 1}
+    after = {n for n, w in transfer if w == 1}
+    require(len(original) == len(after) == 4 and len(original & after) == 1, "Follow-up differs")
+
+
 def main() -> None:
     with (SITE / "games.csv").open(encoding="utf-8", newline="") as stream:
         table = csv.reader(stream)
@@ -97,6 +126,8 @@ def main() -> None:
     counts = verify(rows, data["students"])
     verify_excerpt(data["excerpt"])
     verify_highlights(rows)
+    verify_learning(data["learning"])
+    verify_transfer(data["transfer"], rows)
     require(counts == [30, 15, 31, 43, 36, 95], "Published totals differ")
     print("Wins by student and draws", counts)
 

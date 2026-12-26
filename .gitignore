@@ -75,8 +75,12 @@ secrets.*
 *.webp
 *.gif
 !site/screens/turnier.gif
+!site/screens/paths.gif
 *.png
 !site/screens/cover.png
+!site/screens/paths.png
+!site/screens/learning.png
+!site/screens/transfer.png
 !site/screens/metrics.png
 !site/screens/outlier.png
 !site/screens/inputs.png
