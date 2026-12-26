@@ -15,7 +15,9 @@ pins a development environment. The wheel accepts the NumPy range in
 uv sync --locked --extra dev
 uv run --no-sync ruff format --check .
 uv run --no-sync ruff check .
-uv run --no-sync mypy src examples
+uv run --no-sync mypy src examples tools
+uv run --no-sync python tools/test_checks.py
+uv run --no-sync python tools/check_report.py
 uv run --no-sync pytest -q --cov --cov-report=term-missing --cov-fail-under=95
 uv run --no-sync python -m build
 ```
@@ -31,7 +33,8 @@ The tests substitute local responses and require no live teacher.
 - Use explicit per-run random generators and record the seed.
 - Cover malformed data and interruption recovery for new file formats.
 - Verify a clean install from the wheel and run the README example.
-- Inspect release archives for unintended data before distributing them.
+- Inspect staged files with `python tools/check_tree.py` and review archive contents separately.
+- See [the report schema](site/README.md) before updating the transfer results.
 
 Submit a focused change with its tests and documentation. By contributing
 you agree to release your contribution under the project's MIT license.

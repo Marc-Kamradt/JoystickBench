@@ -17,6 +17,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
+[project.urls]
+Repository = "https://github.com/Marc-Kamradt/arena-distill"
+Documentation = "https://github.com/Marc-Kamradt/arena-distill/tree/main/docs"
+Issues = "https://github.com/Marc-Kamradt/arena-distill/issues"
+
 [project.scripts]
 arena-distill = "arena_distill.cli:main"
 
@@ -27,7 +32,10 @@ dev = ["pytest>=8,<10", "pytest-cov>=5,<8", "ruff>=0.15,<0.18", "mypy>=1.15,<3",
 packages = ["src/arena_distill"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/arena_distill", "tests", "docs", "examples", "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "pyproject.toml"]
+include = [
+    "src/arena_distill", "tests", "docs", "examples", "tools", "site",
+    "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "pyproject.toml", "uv.lock",
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --strict-config"

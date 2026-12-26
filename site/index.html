@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Arena Distill — Fünf Netze am Amiga</title>
+  <meta name="description" content="Fünf kleine neuronale Netze steuern Dyna Blaster auf einem emulierten Amiga. Ein interaktiver Bericht über ihre Entscheidungen, Siege und Grenzen.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="charts.js"></script>
+  <link rel="stylesheet" href="charts.css">
+</head>
+<body>
+  <noscript>Für die Diagramme bitte JavaScript aktivieren. <a href="games.csv">Alle Partien als CSV</a></noscript>
+  <header class="mast wrap">
+    <a class="wordmark" href="#start"><img src="icon.svg" width="38" height="38" alt="">Arena Distill</a>
+    <nav aria-label="Abschnitte">
+      <a href="#charts">Charts</a><a href="#messreihen">20 Messreihen</a><a href="#partien">Partien</a><a href="#training">Training</a><a href="#messung">Messung</a><a href="#methode">Methode</a>
+    </nav>
+    <a href="https://github.com/Marc-Kamradt/arena-distill" class="button">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap" id="start">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="led"></span> Dyna Blaster &nbsp; / &nbsp; Amiga</div>
+        <h1>Fünf Netze.<br><em>Ein Amiga.</em></h1>
+        <p>Vier Joysticks, eine Tastatur und fünf neuronale Netze mit je 336 Parametern. Welches gewinnt am häufigsten, wenn jedes auf jedem Platz spielt?</p>
+        <div class="actions"><a class="button primary" href="#charts">Turnier erkunden <span aria-hidden="true">↓</span></a><a href="games.csv" download>CSV laden <span aria-hidden="true">↘</span></a></div>
+      </div>
+      <article id="ranking" class="console">
+        <div class="line"><strong>Amiga-Turnier</strong><span class="mono">Siege / <span data-n></span> Partien</span></div>
+        <div id="leaders"></div>
+        <div class="line muted small"><span id="draws"></span><span id="decided"></span></div>
+      </article>
+    </section>
+    <div class="metrics" id="totals"></div>
+    <section id="charts">
+  <div class="eyebrow">Turnier &nbsp; / &nbsp; Alle Messwerte</div>
+  <div class="line title"><h2>Wer setzt sich ab?</h2>
+    <a class="button" href="#inputs">Zum Duell <span>↓</span></a>
+  </div>
+  <div class="chart-grid">
+    <article class="console">
+      <div class="line"><strong>Siege im Turnierverlauf</strong><span class="mono">kumuliert</span></div>
+      <div id="trend"></div><div class="legend" id="trend-key"></div>
+      <p class="small">Je ein Messpunkt nach fünf Partien. Die Reihenfolge folgt den Zufallswerten, die Netze blieben unverändert.</p>
+    </article>
+    <article class="console">
+      <div class="line"><strong>Wie lange dauert eine Partie?</strong><span class="mono" id="median"></span></div>
+      <div id="duration"></div><div class="legend small"><span><i class="swatch post"></i>Entschieden</span><span><i class="swatch pre"></i>Remis</span></div>
+      <p class="small">Die Balken bündeln die Partien in 30-Sekunden-Abschnitte. Zur Dauer zählt auch das Ergebnisbild.</p>
+    </article>
+    <article class="console">
+      <div class="line"><strong>Siegquoten</strong><span class="mono">95%-Intervall</span></div>
+      <div id="limits-chart"></div>
+      <p class="small">Punkte markieren den beobachteten Anteil an allen Partien. Die Linien zeigen 95%-Bootstrap-Intervalle aus 50 Fünfergruppen.</p>
+    </article>
+    <article class="console">
+      <div class="line"><strong>Übereinstimmung mit dem Lehrer</strong><span class="mono">96 Aufgaben</span></div>
+      <div id="agreement-chart"></div><div class="legend small"><span><i class="swatch pre"></i>Vor Selbstspiel</span><span><i class="swatch post"></i>Danach</span></div>
+      <p class="small">Prozent der zurückgehaltenen Aufgaben, in denen das Netz dieselbe Option wie sein Lehrer wählte.</p>
+    </article>
+  </div>
+</section>
+<section id="inputs">
+  <div class="line"><div class="eyebrow">Partie 004 &nbsp; / &nbsp; Controller</div><span class="mono">15 Hz · 5 Plätze</span></div>
+  <h2>71 Bilder zwischen zwei Feuerbefehlen.</h2>
+  <p>Grün drückt den Feuerknopf. 1,195 Sekunden später folgt Rot. Die Spur zeigt je einen vom Emulator gelesenen Befehl pro Entscheidung. Verschiebe die Markierung, um einzelne Befehle zu vergleichen.</p>
+  <article class="console telemetry">
+    <div id="input-rows"></div>
+    <div class="line">
+      <div class="arrows"><button type="button" id="input-prev" aria-label="Vorige Eingabe">←</button><button type="button" id="input-toggle">Abspielen</button><button type="button" id="input-next" aria-label="Nächste Eingabe">→</button></div>
+      <input id="input-position" type="range" min="0" max="60" aria-label="Zeit der Eingabe">
+      <span class="mono" id="input-readout"></span>
+    </div>
+    <div class="line helper"><div class="legend small"><span><i class="swatch" style="--series:#ffcc58"></i>Feuer</span><span>← ↑ ↓ → Richtung</span><span>· Neutral</span></div><span class="small">Rückblick in ¼ Geschwindigkeit</span></div>
+  </article>
+</section>
+
+<section id="diagnose">
+  <div class="eyebrow">Partie 219 &nbsp; / &nbsp; Ein Ausreißer</div>
+  <div class="split">
+    <div>
+      <h2>1.049-mal Feuer.<br>Kein Sieg.</h2>
+      <p>Das Netz von Qwen 3.8 27B gibt im Median 14 Feuerbefehle pro Partie ab. In Partie 219 waren es 1.049. Der nächste Höchstwert dieses Netzes liegt bei 38.</p>
+      <p>Die Bilderkennung meldete 236 Sekunden lang dieselbe Position für Schwarz. In dieser Zeit kamen 1.032 Feuerbefehle an. Wie viele davon eine Bombe auslösten, ist offen.</p>
+      <button type="button" class="button" id="inspect-outlier">Partie 219 ansehen <span aria-hidden="true">↓</span></button>
+    </div>
+    <article class="console">
+      <div class="line"><strong>Unveränderte Positionen</strong><span class="mono">Sekunden</span></div>
+      <div id="unchanged"></div>
+      <p class="small">In zehn Partien blieben alle erkannten Positionen mindestens 30 Sekunden lang gleich. Alle zehn endeten remis. Gezeigt ist jeweils die längste solche Phase.</p>
+    </article>
+  </div>
+  <p class="note">Die Positionsdaten stammen aus der Bilderkennung. Ob Spielzustand, Steuerung oder Erkennung für den Stillstand verantwortlich war, lässt sich daraus allein nicht bestimmen. Alle Ergebnisse zählen.</p>
+</section>
+<section id="messreihen">
+  <div class="eyebrow">Messdaten &nbsp; / &nbsp; 20 Diagramme</div>
+  <div class="line title"><h2>Jede Partie, jeder Platz.</h2><a href="games.csv" download class="button">Alle Daten laden <span aria-hidden="true">↘</span></a></div>
+  <p>Wähle ein Diagramm für die Einzelwerte. Die ersten drei Kurven zeigen die 30 Partien mit synchronisierter Uhr. Alle anderen umfassen 250 Partien. Jede Skala beginnt bei null.</p>
+  <div id="all-series"></div>
+</section>
+<section id="partien">
+      <div class="eyebrow">01 &nbsp; / &nbsp; Ergebnisse</div>
+      <div class="line title"><h2>Die 250 Partien im Detail.</h2><button id="sample" type="button" class="button">Zum Duell <span aria-hidden="true">#04</span></button></div>
+      <p>Ein Kästchen entspricht einer Partie. Je fünf aufeinanderfolgende Partien teilen sich einen Zufallswert. Innerhalb dieser Gruppe wechselt jedes Netz einmal durch alle fünf Startplätze.</p>
+      <div class="match-grid">
+        <article class="console matrix">
+          <div class="line"><strong>Siege im Überblick</strong><span class="mono" id="series"></span></div>
+          <div id="squares" aria-label="Partie wählen"></div>
+          <div id="legend" class="legend"></div>
+          <p class="small" id="filter-note" aria-live="polite"></p>
+        </article>
+        <article class="console" id="selection">
+          <div class="line"><div class="eyebrow" id="match-num"></div><div class="arrows"><button id="prev" type="button" aria-label="Vorige Partie">←</button><button id="next" type="button" aria-label="Nächste Partie">→</button></div></div>
+          <h3 id="match-winner"></h3>
+          <div id="match-info" class="small"></div>
+          <table><thead><tr><th>Platz</th><th>Lehrmodell</th><th>Feuer</th></tr></thead><tbody id="seats"></tbody></table>
+        </article>
+      </div>
+      <div class="split space">
+        <div><h3>Wie viel macht der Startplatz aus?</h3>
+          <p>Die Farben im Spiel sind an den Startplatz gebunden. Die Mitte gehört Grün, die vier Ecken den Joysticks. Jede Zahl zeigt, wie oft das jeweilige Netz von dort gewonnen hat.</p>
+          <p id="seat-find" class="note"></p>
+        </div>
+        <div class="scroll"><table class="heat" id="heat"></table></div>
+      </div>
+    </section>
+    <section id="training">
+      <div class="eyebrow">02 &nbsp; / &nbsp; Separate Trainingsarena</div>
+      <h2>Was bringen 5.000 Trainingspartien?</h2>
+      <p>Wir haben zwei Versuche auf jeweils 200 neuen Spielfeldern durchgeführt. Jedes Feld wurde fünfmal mit rotierenden Startplätzen gespielt. Die Siege stammen aus der numerischen Trainingsarena.</p>
+      <div class="switch" id="comparison-switch">
+        <button type="button" aria-pressed="true">Nur ein Netz tauschen</button>
+        <button type="button" aria-pressed="false">Alle fünf tauschen</button>
+      </div>
+      <article class="console comparison">
+        <div class="line"><strong>Siege je 1.000 Partien</strong><div class="legend small"><span><i class="swatch pre"></i>Vor Selbstspiel</span><span><i class="swatch post"></i>Danach</span></div></div>
+        <div id="bars"></div>
+        <div class="caption" id="training-caption" aria-live="polite"></div>
+      </article>
+      <details>
+        <summary>Wie gut haben die Netze ihre Lehrer nachgeahmt?</summary>
+        <p>96 Aufgaben waren vom Lernen ausgeschlossen. Die Tabelle zeigt den Anteil identischer Entscheidungen. Bei gleichverteilter Zufallsauswahl wären es im Mittel 35,8 %.</p>
+        <div class="scroll"><table><thead><tr><th>Lokale Kennung</th><th>Nach Nachahmung</th><th>Nach Selbstspiel</th></tr></thead><tbody id="agreement"></tbody></table></div>
+      </details>
+    </section>
+    <section id="messung">
+      <div class="eyebrow">03 &nbsp; / &nbsp; Spielgeschwindigkeit</div>
+      <h2>66,7 Millisekunden pro Zug.</h2>
+      <p>Alle fünf Netze entscheiden 15-mal pro Spielsekunde. Die Zeitmessung umfasst die <span id="paced-n"></span> Partien mit synchronisierter Uhr. In den übrigen Partien entfiel die Wartezeit zwischen den Bildern.</p>
+      <div class="metrics" id="latency"></div>
+  <div id="inspector" class="console">
+   <div class="line">
+     <strong>Messwerte pro Partie</strong><a class="small" href="#messreihen">Alle 20 Diagramme ↑</a>
+     <label><span class="mono">Messgröße </span><select id="measure" aria-label="Messgröße auswählen"></select></label>
+   </div>
+   <div id="spark"></div>
+   <div class="line small">
+     <span id="point"></span>
+     <span id="range"></span>
+   </div>
+   <p class="small" id="metric-note"></p>
+ </div>
+
+    <p class="small">Pro Partie haben wir das 95. Perzentil gemessen. Die beiden Zeitwerte zeigen jeweils den höchsten dieser Werte. Die Planung umfasst Bilderkennung, Wegsuche, Netze und Protokollierung. Die Rechenzeit des Emulators kommt hinzu.</p>
+      <div class="split space">
+        <div>
+          <h3>Wann hatte ein Netz eine Wahl?</h3>
+          <p id="choice-copy"></p>
+          <div id="choice-bar"></div>
+        </div>
+        <div><h3>Feuerbefehle der fünf Netze</h3>
+          <p class="small">Ein Befehl zählt einmal, selbst wenn die Taste mehrere Bilder lang gedrückt blieb. Das Spiel kann das Legen einer Bombe verhindern.</p>
+          <div id="fire"></div>
+        </div>
+      </div>
+    </section>
+    <section id="methode">
+      <div class="eyebrow">04 &nbsp; / &nbsp; Versuchsaufbau</div>
+      <h2>Vom Prompt zum Joystick.</h2>
+      <div class="steps">
+        <article><b>01</b><h3>Auswählen</h3><p>Fünf lokale Sprachmodelle beantworteten dieselben 480 Aufgaben mit identischem Prompt. 360 Fälle stammten aus einem Spielprotokoll, 120 wurden erzeugt.</p></article>
+        <article><b>02</b><h3>Lernen</h3><p>Jedes Netz lernte 45 Durchläufe lang aus 384 Beispielen seines Lehrers. Anschließend spielten alle fünf Netze 5.000 Partien gegeneinander in der Trainingsarena.</p></article>
+        <article><b>03</b><h3>Spielen</h3><p>Ein gemeinsamer Planer las das Amiga-Bild und schlug Züge vor. Die Netze konnten Zielart, freie Ausgänge, Weglänge und Risiko bewerten. Die Sprachmodelle wurden im Spiel nicht mehr aufgerufen.</p></article>
+      </div>
+      <details open>
+        <summary>Wie belastbar sind die Ergebnisse?</summary>
+        <p id="limits"></p>
+        <div class="scroll"><table><thead><tr><th>Netz nach Lehrmodell</th><th>Siegquote</th><th>95%-Intervall</th></tr></thead><tbody id="intervals"></tbody></table></div>
+        <p class="small">Die Intervalle beruhen auf 10.000 Bootstrap-Stichproben ganzer Fünfergruppen. Sie messen die Streuung über die Zufallswerte der Auswahl. Andere Trainingsläufe, Spielvarianten und Gegner können andere Ergebnisse liefern.</p>
+      </details>
+      <details>
+        <summary>Welche Daten sind verfügbar?</summary>
+        <p>Die CSV-Datei enthält pro Partie die Zuordnung der Startplätze, das Ergebnis, die Laufzeit und zusammengefasste Eingaben. Die Auswertung zählt ein Unentschieden nur bei bestätigtem Endbild. Jeder Pokal wurde in mehreren aufeinanderfolgenden Bildern geprüft.</p>
+        <p>Das Repository enthält den Trainingscode und eine eigenständige Offline-Demo. Die verwendete Amiga-Fassung hat eine modifizierte Startsequenz. Ihre Gleichwertigkeit mit der Verkaufsversion ist nicht belegt. Spielintegration und Aufnahmen bleiben privat. Dieses unabhängige Experiment ist keinem Spielehersteller angeschlossen.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap line"><span>Arena Distill &nbsp; / &nbsp; Marc Kamradt</span><a href="https://github.com/Marc-Kamradt/arena-distill">Quellcode ansehen ↗</a></footer>
+</body>
+</html>

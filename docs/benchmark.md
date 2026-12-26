@@ -36,7 +36,7 @@ games in table order, with 332 draws. The updated lineup won 89, 142, 106,
 125 and 101 games, with 437 draws. Opponent changes and the additional draws
 make the individual substitution test important.
 
-## External transfer check
+## External transfer check · first five matches
 
 A private adapter connected the five small networks to an emulated game.
 All seats shared a screen reader and path planner. The planner proposed
@@ -52,12 +52,21 @@ and logging it was at most 9.586 ms. One measured decision step exceeded
 66.7 ms. The host can still incur frame lag. These timings describe one
 machine and exclude emulator stepping. They do not guarantee a deadline.
 
+## Full transfer tournament
+
+The [250-match ledger](../site/games.csv) includes the first five matches
+described above. The additional 245 games complete 50 groups with selection
+seeds 7763–7812. Each group rotates the same five networks through all seats.
+The [full report](../README.md#who-won) gives the final standings and
+[measurement notes](../site/README.md) explain the two clock modes.
+
 ## Limits and replication
 
-This is one seed and one group of opponents. The intervals resample layouts
+This pilot used one training seed and one group of opponents. The intervals resample layouts
 and do not incorporate variation in teachers, training seeds or game versions.
-The small transfer sample demonstrates integration. It cannot establish
-a model ranking. The neural policy only sees compact descriptions, so the
+The transfer results describe one fixed game setup. The position
+[diagnostic](../site/README.md#reading-the-charts) flags ten draws with
+long unchanged readings. The study cannot establish a model ranking. The neural policy only sees compact descriptions, so the
 planner itself can do substantial work.
 
 [The protocol](experiment.md) gives the commands and scoring procedure.

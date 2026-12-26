@@ -5,6 +5,20 @@ platform's security reporting feature when enabled, or contact the maintainer
 privately. Include the affected version, a minimal synthetic example and
 the observed impact. Exclude credentials, recordings and model files.
 
+## Before sharing
+
+Run `python tools/check_tree.py` from the Git checkout after staging changes.
+It inspects the index locally, rejects unexpected paths and file types, and
+checks several common credential formats. It does not scan history or
+establish that a screenshot is safe to share. Review each new image visually,
+check metadata and use an independent secret scanner on the full history.
+Review generated archives separately. Revoke compromised credentials at
+their provider. Removing a tracked file leaves previous revisions intact.
+
+Only screenshots of the local analysis page are intended for this repository.
+Keep any third-party game media, firmware, raw traces, external models and
+weights in a separate private location, even when working with a private fork.
+
 ## Trust boundaries
 
 - Run `collect` only with a trusted local server. It sends prompts and menus
