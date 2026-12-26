@@ -7,7 +7,7 @@
 
 <div align="center">
 
-**[Download the dashboard](https://github.com/Marc-Kamradt/arena-distill/archive/refs/heads/main.zip) · [250 results](site/games.csv) · [20 charts](site/screens/metrics.png) · [Run the demo](#try-it-offline)**
+**[Download the dashboard](https://github.com/Marc-Kamradt/arena-distill/archive/refs/heads/main.zip) · [250 results](site/games.csv) · [20 charts](site/screens/metrics.png) · [Training results](#can-we-tune-each-student) · [Run the demo](#try-it-offline)**
 
 Unzip and open `site/index.html` in your browser. The entire dashboard runs offline.
 
@@ -19,6 +19,10 @@ Unzip and open `site/index.html` in your browser. The entire dashboard runs offl
     <img width="100%" src="site/screens/paths.gif" alt="Ten seconds of measured player positions and inputs from game four. The rings mark the 17 recorded fire commands.">
   </picture>
 </a>
+
+[![Ten times the training. The Llama student rose from 12.22% to 38.62% in the numerical arena. Both checkpoints won four of 25 matched games on the emulated Amiga.](site/screens/training-study.png)](site/screens/training-study.png)
+
+[![Tuning each student separately. With an equal training budget, the Llama student won 748 games instead of 471 in 3,000 held-out numerical tests.](site/screens/rates.png)](site/screens/rates.png)
 
 [![Tournament screenshots showing all five win trajectories, match durations, 95% intervals and teacher agreement](site/screens/charts.png)](site/screens/charts.png)
 
@@ -133,6 +137,33 @@ new wins offset three lost wins. This small, exploratory sample leaves
 the transfer question open.
 
 [![Four wins at each checkpoint on the emulated Amiga, one win in common](site/screens/transfer.png)](site/screens/transfer.png)
+
+### Can we tune each student?
+
+We gave each student another 5,000 training games against four fixed opponents.
+We used validation wins to select one of three learning rates for each
+student. We then compared that choice with the same amount of training at
+the default rate (0.009) on **3,000 fresh games per student and variant**.
+
+| Student by teacher | Selected rate | Default wins | Selected wins | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| Llama 3.1 8B | 0.018 | 471 | 748 | +277 |
+| Gemma 4 31B | 0.018 | 287 | 362 | +75 |
+| Gemma 4 12B | 0.003 | 386 | 412 | +26 |
+| Qwen 3.8 27B | 0.003 | 409 | 432 | +23 |
+| Qwen 4 35B | 0.009 | 280 | 280 | 0 |
+
+Each row is a separate substitution. The Qwen 4 student kept the default
+rate, so its two columns describe the same checkpoint in each run.
+The Llama student gained 603 wins and lost 326 at matched starts.
+Its win rate rose from 15.70% to 24.93%, with gains in all three runs.
+
+**On the emulated Amiga**, the Llama student won 1 of 30 at the default
+rate and 2 of 30 at the selected rate. The original 5,000-game student had
+also won 2 of those 30 games. One extra win over the default offers little
+evidence of transfer. The 60 additional games leave the tournament unchanged.
+
+[Validation and test results](site/rates.csv) · [Paired emulator outcomes](site/rates-transfer.csv) · [Study design](site/README.md#individual-learning-rates)
 
 ## Try it offline
 

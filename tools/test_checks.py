@@ -1,8 +1,9 @@
 """Repository-only checks, separate from the installable library's tests."""
 
+import csv
 import unittest
 
-from check_report import verify, verify_excerpt
+from check_report import verify, verify_excerpt, verify_rates
 from check_tree import ANIMATIONS, PICTURES, ROOT, allowed
 
 
@@ -47,6 +48,19 @@ class IndexTests(unittest.TestCase):
 
 
 class TableTests(unittest.TestCase):
+    def test_reject_modified_rate_results(self) -> None:
+        with (ROOT / "site" / "rates.csv").open(encoding="utf-8", newline="") as stream:
+            reader = csv.reader(stream)
+            next(reader)
+            rows = [list(map(int, row)) for row in reader]
+        verify_rates(rows)
+        for column, value in ((3, rows[3][2]), (7, 9), (11, 0), (13, 1000)):
+            with self.subTest(column=column):
+                trial = [row.copy() for row in rows]
+                trial[3][column] = value
+                with self.assertRaises(ValueError):
+                    verify_rates(trial)
+
     def test_excerpt_rejects_bad_commands(self) -> None:
         samples = [[4283 + i * 4, "-", "-", "-", "-", "-"] for i in range(61)]
         samples[21][2] = "unknown"

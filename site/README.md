@@ -101,6 +101,48 @@ Four wins at each checkpoint give an observed difference of zero. The
 student, test and small sample were selected for exploration. These data
 cannot demonstrate equivalent performance.
 
+## Individual learning rates
+
+This separate pilot starts with the original five students after 5,000
+training games. All language model choices, the prompt and the split
+remain unchanged. For each student we continued training only its policy
+for 5,000 more games, in batches of 100 against the same four frozen
+policies. Reset Adam for every arm. Use the existing sampled actions,
+discount, reward, gradient clipping and supervised rehearsal. Slice the
+recorded batch to the chosen student before applying the league update.
+
+The [results](rates.csv) contain three repeats per student, indexed as in
+the tournament CSV. Repeat seeds are 26122600, 26222600 and 26322600.
+Each uses 1,000 training layouts, then separate validation and test ranges
+starting at the training seed plus 40,000 and 70,000 respectively.
+Every layout enters five times, once per cyclic seat assignment.
+
+- The three `valid_*` columns count validation wins in 500 matches per
+  repeat at rates 0.009, 0.003 and 0.018. Choose the largest sum across
+  repeats per student. Resolve ties in that order. Divide `chosen_milli`
+  by 1,000 for the selected rate. All choices were fixed before testing.
+- At test time play greedily on the same 200 fresh layouts per repeat,
+  for 1,000 games per row. `wins_5000` is the unchanged reference.
+  `wins_009` and `wins_chosen` share the same 5,000 extra training games
+  in budget and starting conditions. They can diverge as they play.
+  `gained` and `lost` compare the selected rate with 0.009. Draws count
+  in every denominator. Three repeats give limited information about
+  variation across training runs.
+- The Llama 3.1 8B student showed the largest observed gain against its
+  equal-budget control. We chose this student for an exploratory emulator
+  check after looking at the numerical results. The separate
+  [30 matched pairs](rates-transfer.csv) keep positions, planner,
+  opponents, sampling seed and temperature fixed. `match` identifies the
+  original conditions in [games.csv](games.csv). The three winner columns
+  follow the same student indices, with −1 for a draw. The first is the
+  original result. The next two are the fresh 0.009 and 0.018 runs.
+- We selected six complete five-seat blocks without replacement with
+  NumPy generator seed 20261227. The pool is blocks 7–50 excluding
+  the five blocks from the duration test. Each pair of consecutive
+  sampled blocks uses one training repeat. The 60 additional recordings
+  have separate action and result checks. Their outcomes stay outside
+  the 250-game standings and the earlier 25-pair comparison.
+
 ## Uncertainty
 
 The five student networks are fixed. Within each of the 50 blocks, every

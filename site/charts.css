@@ -363,3 +363,21 @@
     overflow-x: auto;
   }
 }
+
+#rates .note {
+  max-width: 100%;
+  margin: 24px 0 16px;
+}
+#rates tr > :first-child {
+  text-align: left;
+}
+#rates table {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 520px) {
+  #rates th,
+  #rates td {
+    font-size: clamp(11px, 3.25vw, 14px);
+    padding: 10px 3px;
+  }
+}

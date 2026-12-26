@@ -178,6 +178,29 @@
       <p>Wir haben das Netz von Llama 3.1 nach 5.000 und 50.000 Trainingspartien verglichen. Alle vier Gegner, Startplätze und Zufallswerte blieben je Paar gleich.</p>
       <div id="pairs" class="console"></div>
       <p class="note">Das länger trainierte Netz gewann drei zuvor verlorene oder unentschiedene Partien. Dafür gab es drei frühere Siege ab. Fünf Gruppen mit je fünf Startplätzen reichen für eine erste Beobachtung. Die ursprüngliche Wertung bleibt unverändert.</p>
+      <p class="small"><a href="screens/training-study.png">Trainingskurven und Amiga-Vergleich als Grafik ↗</a></p>
+    </section>
+    <section id="rates">
+      <div class="eyebrow">Zusatztest &nbsp; / &nbsp; Individuelle Lernraten</div>
+      <h2>Welche Lernrate passt zu welchem Netz?</h2>
+      <p>Wir haben jedes Netz weitere 5.000 Partien gegen vier feste Gegner trainiert. Für jedes Netz wählten wir die Lernrate anhand separater Spiele aus. Erst danach folgte der Vergleich mit der bisherigen Lernrate 0,009 auf neuen Feldern.</p>
+      <figure class="tracking">
+        <a href="screens/rates.png"><img src="screens/rates.png" loading="lazy" width="1440" height="904" alt="Lernraten im Vergleich. Das Llama-Netz gewinnt in der Übungsarena mit der Lernrate 0,018 insgesamt 748 von 3.000 Partien. Mit 0,009 gewinnt es 471."></a>
+        <figcaption class="small">Ein Haken markiert einen Sieg. Die beiden Raster rechts zeigen dieselben Startbedingungen für die beiden Lernraten.</figcaption>
+      </figure>
+      <div class="scroll"><table>
+        <thead><tr><th>Lehrmodell</th><th>Rate</th><th>0,009</th><th>Auswahl</th></tr></thead>
+        <tbody>
+          <tr><td>Llama 3.1 8B</td><td>0,018</td><td>471</td><td>748</td></tr>
+          <tr><td>Gemma 4 31B</td><td>0,018</td><td>287</td><td>362</td></tr>
+          <tr><td>Gemma 4 12B</td><td>0,003</td><td>386</td><td>412</td></tr>
+          <tr><td>Qwen 3.8 27B</td><td>0,003</td><td>409</td><td>432</td></tr>
+          <tr><td>Qwen 4 35B</td><td>0,009</td><td>280</td><td>280</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">Siege in jeweils 3.000 Testpartien. Die letzten beiden Spalten vergleichen den Standardwert 0,009 mit der vorab gewählten Rate. Bei Qwen 4 blieb die Lernrate unverändert. Die Zeilen gehören zu getrennten Testreihen.</p>
+      <p class="note">Auf dem Amiga gewann das Llama-Netz mit der bisherigen Lernrate eine von 30 Partien und mit der höheren zwei. Das ursprüngliche Netz hatte unter denselben Bedingungen ebenfalls zwei Siege. Der kleine Vergleich lässt offen, ob die neue Lernrate im Spiel hilft.</p>
+      <p class="small"><a href="rates.csv" download>Messwerte der Übungsarena ↘</a> &nbsp; · &nbsp; <a href="rates-transfer.csv" download>30 Amiga-Paare ↘</a></p>
     </section>
     <section id="messung">
       <div class="eyebrow">03 &nbsp; / &nbsp; Spielgeschwindigkeit</div>

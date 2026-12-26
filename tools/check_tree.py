@@ -24,6 +24,8 @@ PICTURES = {
         "paths",
         "learning",
         "transfer",
+        "training-study",
+        "rates",
     )
 }
 ANIMATIONS = {"site/screens/turnier.gif", "site/screens/paths.gif"}
@@ -46,6 +48,8 @@ FILES = {
     "site/style.css",
     "site/games.csv",
     "site/learning.csv",
+    "site/rates.csv",
+    "site/rates-transfer.csv",
     "site/icon.svg",
     "site/README.md",
 }

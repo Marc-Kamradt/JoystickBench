@@ -113,6 +113,56 @@ def verify_transfer(transfer: list[list[int]], rows: list[list[int]]) -> None:
     require(len(original) == len(after) == 4 and len(original & after) == 1, "Follow-up differs")
 
 
+def read_counts(filename: str, header: str) -> list[list[int]]:
+    with (SITE / filename).open(encoding="utf-8", newline="") as stream:
+        table = csv.reader(stream)
+        columns = header.split(",")
+        require(next(table) == columns, "Unexpected columns in " + filename)
+        rows = [list(map(int, row)) for row in table]
+    require(all(len(row) == len(columns) for row in rows), "Incomplete row in " + filename)
+    return rows
+
+
+def verify_rates(rows: list[list[int]]) -> None:
+    """Reconstruct validation selection and paired differences for all students."""
+    require(len(rows) == 15, "Expected three runs for each student")
+    targets = [(280, 280), (471, 748), (386, 412), (409, 432), (287, 362)]
+    for student, expected in enumerate(targets):
+        block = rows[3 * student : 3 * student + 3]
+        scores = [sum(row[j] for row in block) for j in (4, 5, 6)]
+        rate = (9, 3, 18)[scores.index(max(scores))]
+        for repeat, row in enumerate(block):
+            seed = 26122600 + repeat * 100000
+            require(row[:4] == [student, seed, seed + 40000, seed + 70000], "Rate schedule")
+            require(all(0 <= n <= 500 for n in row[4:7]), "Validation count")
+            require(row[7] == rate, "Selection differs from validation winner")
+            require(all(0 <= n <= 1000 for n in row[8:]), "Test count")
+            _, control, trial, gained, lost, draw_control, draw_trial = row[8:]
+            require(control + draw_control <= 1000 and trial + draw_trial <= 1000, "Draw count")
+            require(trial - control == gained - lost, "Unpaired gain")
+            require(lost <= control and gained <= 1000 - control, "Impossible paired counts")
+            if rate == 9:
+                require(gained == lost == 0 and draw_control == draw_trial, "Unequal controls")
+        totals = (sum(r[9] for r in block), sum(r[10] for r in block))
+        require(totals == expected, "Reported test wins differ")
+
+
+def verify_rate_pairs(
+    pairs: list[list[int]], tournament: list[list[int]], prior: list[list[int]]
+) -> None:
+    excluded = {(match - 1) // 5 + 1 for match, _ in prior}
+    eligible = sorted(set(range(7, 51)) - excluded)
+    blocks = np.random.default_rng(20261227).choice(eligible, size=6, replace=False)
+    require(len(pairs) == 30, "Incomplete rate comparison")
+    for j, (match, seed, original, control, trial) in enumerate(pairs):
+        require(match == 5 * (int(blocks[j // 5]) - 1) + j % 5 + 1, "Rate pairing schedule")
+        require(seed == 26122600 + (j // 10) * 100000, "Wrong training repeat")
+        require(original == tournament[match - 1][3], "Mismatched reference result")
+        require(-1 <= control < 5 and -1 <= trial < 5, "Invalid winner")
+    wins = [{p[0] for p in pairs if p[col] == 1} for col in (2, 3, 4)]
+    require(wins == [{42, 76}, {77}, {77, 178}], "Rate transfer results differ")
+
+
 def main() -> None:
     with (SITE / "games.csv").open(encoding="utf-8", newline="") as stream:
         table = csv.reader(stream)
@@ -128,6 +178,14 @@ def main() -> None:
     verify_highlights(rows)
     verify_learning(data["learning"])
     verify_transfer(data["transfer"], rows)
+    rates = read_counts(
+        "rates.csv",
+        "student,train_seed,validation_seed,test_seed,valid_009,valid_003,valid_018,"
+        "chosen_milli,wins_5000,wins_009,wins_chosen,gained,lost,draws_009,draws_chosen",
+    )
+    verify_rates(rates)
+    pairs = read_counts("rates-transfer.csv", "match,train_seed,winner_5000,winner_009,winner_018")
+    verify_rate_pairs(pairs, rows, data["transfer"])
     require(counts == [30, 15, 31, 43, 36, 95], "Published totals differ")
     print("Wins by student and draws", counts)
 
