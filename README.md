@@ -1,13 +1,13 @@
 <a href="site/screens/overview.png">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="site/screens/cover.png">
-    <img width="100%" src="site/screens/turnier.gif" alt="Arena Distill. Five neural networks on one emulated Amiga. Qwen 3.8 27B leads with 43 wins in 250 games. Each coloured tile is one result, grey means a draw.">
+    <img width="100%" src="site/screens/turnier.gif" alt="JoystickBench. Five neural networks on one emulated Amiga. Qwen 3.8 27B leads with 43 wins in 250 games. Each coloured tile is one result, grey means a draw.">
   </picture>
 </a>
 
 <div align="center">
 
-**[Download the dashboard](https://github.com/Marc-Kamradt/arena-distill/archive/refs/heads/main.zip) · [250 results](site/games.csv) · [20 charts](site/screens/metrics.png) · [Training results](#can-we-tune-each-student) · [Run the demo](#try-it-offline)**
+**[Download the dashboard](https://github.com/Marc-Kamradt/JoystickBench/archive/refs/heads/main.zip) · [250 results](site/games.csv) · [20 charts](site/screens/metrics.png) · [Training results](#can-we-tune-each-student) · [Run the demo](#try-it-offline)**
 
 Unzip and open `site/index.html` in your browser. The entire dashboard runs offline.
 
@@ -45,7 +45,7 @@ Unzip and open `site/index.html` in your browser. The entire dashboard runs offl
   </tr>
 </table>
 
-# Arena Distill
+# JoystickBench
 
 **Four joysticks, one keyboard, five neural networks.** We asked five local
 language models to choose moves in the same 480 situations. Their answers

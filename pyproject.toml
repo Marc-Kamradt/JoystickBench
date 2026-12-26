@@ -18,9 +18,9 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/Marc-Kamradt/arena-distill"
-Documentation = "https://github.com/Marc-Kamradt/arena-distill/tree/main/docs"
-Issues = "https://github.com/Marc-Kamradt/arena-distill/issues"
+Repository = "https://github.com/Marc-Kamradt/JoystickBench"
+Documentation = "https://github.com/Marc-Kamradt/JoystickBench/tree/main/docs"
+Issues = "https://github.com/Marc-Kamradt/JoystickBench/issues"
 
 [project.scripts]
 arena-distill = "arena_distill.cli:main"
