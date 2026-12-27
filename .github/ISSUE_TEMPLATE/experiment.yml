@@ -1,0 +1,27 @@
+name: Propose an experiment
+description: Suggest a test that could distinguish between two explanations.
+title: "[Experiment] "
+body:
+  - type: input
+    id: question
+    attributes:
+      label: What question would the test answer?
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: What changes and what stays fixed?
+      description: Include a baseline, relevant seeds, training budget and seat assignments.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Which observation would change your mind?
+      description: Name a metric and the outcome you would consider informative.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please use generated menus or public measurements. Do not upload proprietary media, weights or private records.

@@ -102,6 +102,13 @@
       <p class="small">In zehn Partien blieben alle erkannten Positionen mindestens 30 Sekunden lang gleich. Alle zehn endeten remis. Gezeigt ist jeweils die längste solche Phase.</p>
     </article>
   </div>
+  <article class="console contrast" aria-labelledby="contrast-title">
+    <div>
+      <h3 id="contrast-title">Zwei Remis. Ein Unterschied von über 1.000 Feuerbefehlen.</h3>
+      <p>In diesen beiden Partien blieben die erkannten Positionen am längsten gleich. Beide endeten remis. Wie oft drückten die fünf Spieler während der gesamten Partie auf Feuer?</p>
+    </div>
+    <div id="pair-stats"></div>
+  </article>
   <p class="note">Die Positionsdaten stammen aus der Bilderkennung. Ob Spielzustand, Steuerung oder Erkennung für den Stillstand verantwortlich war, lässt sich daraus allein nicht bestimmen. Alle Ergebnisse zählen.</p>
 </section>
 <section id="messreihen">
@@ -121,11 +128,15 @@
           <div id="legend" class="legend"></div>
           <p class="small" id="filter-note" aria-live="polite"></p>
         </article>
-        <article class="console" id="selection">
+        <article class="console" id="selection" tabindex="-1">
           <div class="line"><div class="eyebrow" id="match-num"></div><div class="arrows"><button id="prev" type="button" aria-label="Vorige Partie">←</button><button id="next" type="button" aria-label="Nächste Partie">→</button></div></div>
           <h3 id="match-winner"></h3>
           <div id="match-info" class="small"></div>
           <table><thead><tr><th>Platz</th><th>Lehrmodell</th><th>Feuer</th></tr></thead><tbody id="seats"></tbody></table>
+          <div class="line match-foot">
+            <span class="small" id="fire-sum"></span>
+            <a id="permalink" href="#partien">Direktlink</a>
+          </div>
         </article>
       </div>
       <div class="split space">

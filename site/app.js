@@ -129,6 +129,23 @@
     $("legend").append(button);
   }
 
+  const fireTotal = (game) => sum(game.fires, (shots) => shots);
+  const unchangedSeconds = (row) => ((row[22] - 1) * 2048) / 121673;
+  const pair = [219, 78].map((id) => games[id - 1]);
+  const topCount = Math.max(...pair.map(fireTotal));
+  $("pair-stats").innerHTML = pair
+    .map((game, i) => {
+      const total = fireTotal(game);
+      const duration = number(unchangedSeconds(rows[game.id - 1]), 1);
+      return `<a href="#match-${game.id}" class="shot-compare">
+        <span>Partie ${game.id} <span aria-hidden="true">↗</span></span>
+        <span class="small">${duration} s unverändert</span>
+        ${track((100 * total) / topCount, i === 0 ? palette[3] : palette[0])}
+        <b>${number(total)} × Feuer</b>
+      </a>`;
+    })
+    .join("");
+
   function selectMatch(index) {
     const g = games[index];
     if (!g) return;
@@ -152,7 +169,10 @@
       })
       .join("");
     $("match-info").textContent +=
-      " · Positionen konstant bis " + number(((rows[index][22] - 1) * 2048) / 121673, 1) + " s";
+      " · Positionen konstant bis " + number(unchangedSeconds(rows[index]), 1) + " s";
+    $("fire-sum").textContent = number(fireTotal(g)) + " Feuerbefehle gesamt";
+    $("permalink").href = "#match-" + g.id;
+    $("permalink").setAttribute("aria-label", "Direktlink zu Partie " + g.id);
     $("prev").disabled = index === 0;
     $("next").disabled = index === count - 1;
   }
@@ -167,6 +187,25 @@
   $("inspect-outlier").onclick = () => showMatch(218);
   highlight(null);
   selectMatch(selected);
+
+  // A fragment works for both a local ZIP and a static web host.
+  function followMatch() {
+    const match = /^#match-([1-9]\d{0,2})$/.exec(location.hash);
+    if (!match) return;
+    const index = Number(match[1]) - 1;
+    if (index >= count) return;
+    showMatch(index);
+    $("selection").focus({ preventScroll: true });
+  }
+  window.addEventListener("load", followMatch);
+  window.addEventListener("hashchange", followMatch);
+  for (const link of document.querySelectorAll('#pair-stats a, #permalink')) {
+    link.addEventListener("click", (event) => {
+      if (link.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      followMatch();
+    });
+  }
 
   const peak = Math.max(1, ...stats.flatMap((s) => s.starts));
   const totals = colors.map((_, i) => sum(stats, (s) => s.starts[i]));

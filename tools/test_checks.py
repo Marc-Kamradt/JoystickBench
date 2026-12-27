@@ -3,6 +3,7 @@
 import csv
 import unittest
 
+from badges import DIRECTORY, render
 from check_report import verify, verify_excerpt, verify_rates
 from check_tree import ANIMATIONS, PICTURES, ROOT, allowed
 
@@ -38,6 +39,17 @@ class IndexTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for file in PICTURES | ANIMATIONS:
             self.assertIn(file, readme)
+
+    def test_badges_match_project_files(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name, svg in render().items():
+            file = DIRECTORY / f"{name}.svg"
+            relative = file.relative_to(ROOT).as_posix()
+            with self.subTest(path=relative):
+                self.assertIn(relative, readme)
+                self.assertTrue(allowed(relative, file.read_bytes()))
+                self.assertEqual(file.read_text(encoding="utf-8"), svg)
+        self.assertFalse(allowed("site/badges/extra.svg", b"<svg/>"))
 
     def test_only_reviewed_animations(self) -> None:
         for file in ANIMATIONS:

@@ -6,6 +6,11 @@ portable table. [data.js](data.js) embeds the same integers plus teacher and
 training summaries and a short input excerpt so the page also works from a
 local file URL.
 
+Use a fragment such as `#match-219` or `#match-78` after `index.html`
+to open a specific match. The link below the seat table tracks the current
+selection. A local file link only works on that computer. For public
+discussion use the [comparison with a Python example](../docs/field-notes.md).
+
 - [Follow all five controllers](screens/charts.png) over 50 complete blocks of five rotations.
 - [Inspect 20 series](screens/metrics.png) by clicking a chart in the dashboard.
   Move the pointer or press the arrow keys to inspect a value.

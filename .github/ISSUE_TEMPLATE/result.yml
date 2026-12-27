@@ -1,0 +1,29 @@
+name: Check a result
+description: Share a finding from a match, chart or paired comparison.
+title: "[Result] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the public tables or generated examples. Please keep game files, screenshots of the game, credentials, personal paths and private traces out of the report.
+  - type: input
+    id: source
+    attributes:
+      label: Which result?
+      placeholder: "Match 219, games.csv, fire_1"
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did you find?
+      description: Include the observed value, your interpretation and any competing explanations.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How can someone check it?
+      description: Give a calculation, a public data row or steps in the dashboard.
+    validations:
+      required: true

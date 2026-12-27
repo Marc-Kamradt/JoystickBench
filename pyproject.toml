@@ -34,7 +34,7 @@ packages = ["src/arena_distill"]
 [tool.hatch.build.targets.sdist]
 include = [
     "src/arena_distill", "tests", "docs", "examples", "tools", "site",
-    "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "pyproject.toml", "uv.lock",
+    "README.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff", "pyproject.toml", "uv.lock",
 ]
 
 [tool.pytest.ini_options]

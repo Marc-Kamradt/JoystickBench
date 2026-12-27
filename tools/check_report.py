@@ -79,6 +79,11 @@ def verify_highlights(rows: list[list[int]]) -> None:
     flagged = [r for r in rows if (r[22] - 1) * 2048 >= 30 * 121673]
     require(len(flagged) == 10 and all(r[3] == -1 for r in flagged), "Check position outliers")
     require(rows[218][22] == max(r[22] for r in rows) == 14030, "Check match 219 duration")
+    longest = sorted(rows, key=lambda r: r[22], reverse=True)[:2]
+    require(
+        [(r[0], r[22], sum(r[12:17])) for r in longest] == [(219, 14030, 1090), (78, 13912, 48)],
+        "Check paired diagnostic matches",
+    )
     fires = sorted(r[12 + (3 + r[2]) % 5] for r in rows)
     require(fires[-2:] == [38, 1049] and rows[218][13] == 1049, "Check fire counts")
     require(fires[124] + fires[125] == 28, "Check median fire count")
